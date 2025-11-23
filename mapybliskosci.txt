@@ -1,0 +1,1460 @@
+import React, { useState, useEffect } from 'react';
+import { Heart, Lock, MessageCircle, DollarSign, Users, Sparkles, Compass, Star, ChevronRight, CheckCircle, Circle, Award, TrendingUp, Calendar, Menu, X, AlertTriangle, Coffee, Moon, Sun } from 'lucide-react';
+
+const EightDatesApp = () => {
+  // Stan główny aplikacji
+  const [currentView, setCurrentView] = useState('onboarding');
+  const [currentModule, setCurrentModule] = useState(null);
+  const [currentExercise, setCurrentExercise] = useState(null);
+  const [currentToolId, setCurrentToolId] = useState(null);
+  const [showMenu, setShowMenu] = useState(false);
+  const [userData, setUserData] = useState({
+    names: { partner1: '', partner2: '' },
+    relationshipStage: '',
+    challenges: [],
+    completedModules: [],
+    dailyCheckIns: [],
+    exercises: {},
+    badges: [],
+    stats: {
+      trustLevel: 5,
+      datesCompleted: 0,
+      bidsTracked: 0,
+      turnTowardsRate: 0,
+      conflictsResolved: 0,
+      intimacyScore: 5
+    }
+  });
+
+  // Definicja wszystkich 8 modułów
+  const modules = [
+    {
+      id: 1,
+      title: 'Zaufanie i Zaangażowanie',
+      icon: Lock,
+      color: 'from-blue-500 to-blue-600',
+      description: 'Fundament waszej relacji',
+      estimatedTime: '2-3 godziny',
+      theory: {
+        title: 'Fundament Relacji: Zaufanie',
+        sections: [
+          {
+            type: 'intro',
+            content: 'Zaufanie to tlen, którym oddycha wasz związek. Bez niego nawet najsilniejsza miłość nie przetrwa.'
+          },
+          {
+            type: 'quote',
+            content: 'Pary-mistrzowie zwracają się w stronę ofert partnera w 86% przypadków. Pary-katastrofy: tylko w 33%.',
+            author: 'John Gottman'
+          },
+          {
+            type: 'section',
+            title: 'Co Oznacza Prawdziwe Zaangażowanie?',
+            content: 'Zaangażowanie to codzienny wybór. Nie jest to jednorazowa decyzja podjęta w dniu ślubu. To setki małych momentów, w których wybieracie siebie nawzajem.'
+          },
+          {
+            type: 'list',
+            title: '10 Sposobów Niszczenia Zaufania:',
+            items: [
+              'Niestawienie się na czas',
+              'Nie traktowanie partnera jako priorytetu',
+              'Nieobecność gdy partner cierpi',
+              'Niedotrzymywanie obietnic',
+              'Kłamstwa i tajemnice',
+              'Poniżanie w miejscach publicznych',
+              'Niewierność emocjonalna lub fizyczna',
+              'Krytykowanie przy innych',
+              'Grożenie odejściem',
+              'Przemoc fizyczna lub emocjonalna'
+            ]
+          }
+        ]
+      },
+      exercises: [
+        { id: 'ex1-1', title: '99 Sposobów Miłości', time: '15 min', type: 'checklist' },
+        { id: 'ex1-2', title: 'Historia Zaufania', time: '20 min', type: 'reflection' },
+        { id: 'ex1-3', title: 'Rytuał Potwierdzenia', time: '5 min/dzień', type: 'daily' },
+        { id: 'ex1-4', title: 'Kontrakt Zaangażowania', time: '45 min', type: 'document' }
+      ],
+      tools: [
+        { id: 'tool1-1', title: 'Trust Thermometer', icon: '🌡️' },
+        { id: 'tool1-2', title: 'Bid Tracker', icon: '📊' },
+        { id: 'tool1-3', title: '6-Second Kiss', icon: '💋' }
+      ]
+    },
+    {
+      id: 2,
+      title: 'Rozwiązywanie Konfliktów',
+      icon: MessageCircle,
+      color: 'from-purple-500 to-purple-600',
+      description: 'Jak kłócić się konstruktywnie',
+      estimatedTime: '2-3 godziny',
+      theory: {
+        title: 'Anatomia Konfliktu',
+        sections: [
+          {
+            type: 'intro',
+            content: '69% problemów w związkach jest nierozwiązywalnych – i to jest OK! Chodzi o to, jak o nich rozmawiamy.'
+          },
+          {
+            type: 'section',
+            title: 'Czterej Jeźdźcy Apokalipsy',
+            content: 'Gottman zidentyfikował 4 zachowania, które niszczą związki: Krytyka, Pogarda, Defensywność i Kamienny Mur.'
+          },
+          {
+            type: 'list',
+            title: 'Jak Powstrzymać Jeźdźców:',
+            items: [
+              'Krytyka → Komunikat JA: "Czuję się..., gdy..."',
+              'Pogarda → Kultura uznania i szacunku',
+              'Defensywność → Wzięcie odpowiedzialności',
+              'Kamienny Mur → Przerwa i samouspokoienie'
+            ]
+          },
+          {
+            type: 'quote',
+            content: 'W szczęśliwych związkach stosunek pozytywnych do negatywnych interakcji wynosi 20:1 na co dzień i 5:1 podczas konfliktu.',
+            author: 'John Gottman'
+          }
+        ]
+      },
+      exercises: [
+        { id: 'ex2-1', title: 'Głębokie Nurkowanie w Konflikt', time: '45 min', type: 'discussion' },
+        { id: 'ex2-2', title: 'Mapa Wyzwalaczy', time: '30 min', type: 'mapping' },
+        { id: 'ex2-3', title: 'Komunikaty JA vs TY', time: '20 min', type: 'practice' },
+        { id: 'ex2-4', title: 'Post-Fight Ritual', time: '30 min', type: 'protocol' }
+      ],
+      tools: [
+        { id: 'tool2-1', title: 'Conflict Compass', icon: '🧭' },
+        { id: 'tool2-2', title: 'Horsemen Detector', icon: '🐴' },
+        { id: 'tool2-3', title: 'Repair Attempts', icon: '🔧' }
+      ]
+    },
+    {
+      id: 3,
+      title: 'Seks i Intimność',
+      icon: Heart,
+      color: 'from-pink-500 to-pink-600',
+      description: 'Podtrzymanie pasji',
+      estimatedTime: '2-3 godziny',
+      theory: {
+        title: 'Nauka o Pożądaniu',
+        sections: [
+          {
+            type: 'intro',
+            content: 'Seks to nie tylko fizyczność – to język intymności, bliskości i zaufania.'
+          },
+          {
+            type: 'section',
+            title: 'Warunki Wstępne',
+            content: 'Dla większości ludzi (zwłaszcza kobiet) pożądanie nie pojawia się samo – potrzebuje warunków: bezpieczeństwa, braku stresu, poczucia atrakcyjności.'
+          },
+          {
+            type: 'list',
+            title: '20 Sposobów na Intymność Bez Seksu:',
+            items: [
+              '6-sekundowy pocałunek',
+              'Taniec w salonie',
+              'Wspólna kąpiel',
+              'Masaż bez presji',
+              'Wspólne spanie nago',
+              'Kontakt wzrokowy przez 2 minuty',
+              'Trzymanie się za ręce',
+              'Dotykanie podczas rozmowy'
+            ]
+          }
+        ]
+      },
+      exercises: [
+        { id: 'ex3-1', title: 'Przegląd Seksu', time: '10 min', type: 'reflection' },
+        { id: 'ex3-2', title: 'Yes/No/Maybe List', time: '30 min', type: 'exploration' },
+        { id: 'ex3-3', title: 'Język Inicjowania', time: '20 min', type: 'communication' },
+        { id: 'ex3-4', title: 'Plan Intymności', time: '15 min', type: 'planning' }
+      ],
+      tools: [
+        { id: 'tool3-1', title: 'Desire Tracker', icon: '🔥' },
+        { id: 'tool3-2', title: 'Foreplay Generator', icon: '🎲' },
+        { id: 'tool3-3', title: 'Intimacy Calendar', icon: '📅' }
+      ]
+    },
+    {
+      id: 4,
+      title: 'Praca i Pieniądze',
+      icon: DollarSign,
+      color: 'from-green-500 to-green-600',
+      description: 'Finanse i równowaga',
+      estimatedTime: '2-3 godziny',
+      theory: {
+        title: 'Pieniądze = Znaczenie, Nie Liczby',
+        sections: [
+          {
+            type: 'intro',
+            content: 'Konflikty o pieniądze rzadko dotyczą pieniędzy. Dotyczą wartości, bezpieczeństwa, wolności i władzy.'
+          },
+          {
+            type: 'section',
+            title: 'Co Pieniądze Oznaczają Dla Ciebie?',
+            content: 'Dla jednych to bezpieczeństwo, dla innych wolność, dla jeszcze innych przyjemność lub status. Zrozumienie tego jest kluczowe.'
+          },
+          {
+            type: 'list',
+            title: '3 Modele Finansów w Związku:',
+            items: [
+              'Wszystko wspólne – jedna pula',
+              '50/50 – równy podział',
+              'Proporcjonalnie – według zarobków',
+              'Osobne + wspólny pot na dom'
+            ]
+          }
+        ]
+      },
+      exercises: [
+        { id: 'ex4-1', title: 'Historia z Pieniędzmi', time: '30 min', type: 'reflection' },
+        { id: 'ex4-2', title: 'Czym Jest Wystarczająco?', time: '25 min', type: 'values' },
+        { id: 'ex4-3', title: 'Wykres Kołowy Czasu', time: '20 min', type: 'visualization' },
+        { id: 'ex4-4', title: 'Monthly Money Date', time: '60 min', type: 'recurring' }
+      ],
+      tools: [
+        { id: 'tool4-1', title: 'Values Meter', icon: '⚖️' },
+        { id: 'tool4-2', title: 'Balance Dashboard', icon: '📊' },
+        { id: 'tool4-3', title: 'Gratitude Log', icon: '🙏' }
+      ]
+    },
+    {
+      id: 5,
+      title: 'Rodzina',
+      icon: Users,
+      color: 'from-yellow-500 to-yellow-600',
+      description: 'Wasza wizja rodziny',
+      estimatedTime: '2-3 godziny',
+      theory: {
+        title: 'Tworzenie Waszej Rodziny',
+        sections: [
+          {
+            type: 'intro',
+            content: 'Rodzina to nie tylko dzieci. To wasza wizja wspólnego życia, wartości i przyszłości.'
+          },
+          {
+            type: 'section',
+            title: 'Krzywa w Kształcie U',
+            content: '67% par traci szczęście po narodzinach dziecka. Ale 33% nie traci – co robią inaczej?'
+          },
+          {
+            type: 'list',
+            title: 'Jak Przetrwać Pierwszą Rok Rodzicielstwa:',
+            items: [
+              'Tygodniowa randka (bez dziecka!)',
+              'Sprawiedliwy podział obowiązków',
+              'Komunikacja o potrzebach',
+              'Wsparcie zewnętrzne (rodzina, niania)',
+              'Priorytety: małżeństwo > dzieci',
+              'Codzienne check-iny'
+            ]
+          }
+        ]
+      },
+      exercises: [
+        { id: 'ex5-1', title: 'Blueprint Rodziny', time: '45 min', type: 'vision' },
+        { id: 'ex5-2', title: 'Mapa Teściów', time: '30 min', type: 'boundaries' },
+        { id: 'ex5-3', title: 'Plan Przetrwania', time: '40 min', type: 'planning' },
+        { id: 'ex5-4', title: 'Family Check-In', time: '20 min', type: 'recurring' }
+      ],
+      tools: [
+        { id: 'tool5-1', title: 'Parenting Values', icon: '👶' },
+        { id: 'tool5-2', title: 'Us vs Kids Timer', icon: '⏱️' },
+        { id: 'tool5-3', title: 'Boundaries Builder', icon: '🚧' }
+      ]
+    },
+    {
+      id: 6,
+      title: 'Zabawa i Przygoda',
+      icon: Sparkles,
+      color: 'from-orange-500 to-orange-600',
+      description: 'Radość w związku',
+      estimatedTime: '2-3 godziny',
+      theory: {
+        title: 'Dlaczego Zabawa = Przetrwanie',
+        sections: [
+          {
+            type: 'intro',
+            content: 'Badania Howarda Markmana: zabawa i przygoda korelują z długoterminowym szczęściem w związku bardziej niż komunikacja!'
+          },
+          {
+            type: 'section',
+            title: 'Zjawisko Christie Brinkley',
+            content: 'Wspólne przeżycie strachu (rollercoaster, film grozy) zwiększa poczucie bliskości i przyciągania.'
+          },
+          {
+            type: 'list',
+            title: 'Pomysły na Przygody:',
+            items: [
+              'Escape room',
+              'Taniec salsa',
+              'Wycieczka w nieznane miejsce',
+              'Nauka nowego języka',
+              'Wspinaczka',
+              'Gotowanie nowej kuchni',
+              'Nocny piknik',
+              'Karaoke'
+            ]
+          }
+        ]
+      },
+      exercises: [
+        { id: 'ex6-1', title: 'Definicja Zabawy', time: '20 min', type: 'discovery' },
+        { id: 'ex6-2', title: 'Lista 99 Przygód', time: '30 min', type: 'brainstorm' },
+        { id: 'ex6-3', title: 'Surprise Date', time: '2h', type: 'date' },
+        { id: 'ex6-4', title: 'Weekly Play Ritual', time: '60 min', type: 'recurring' }
+      ],
+      tools: [
+        { id: 'tool6-1', title: 'Adventure Roulette', icon: '🎰' },
+        { id: 'tool6-2', title: 'Fun Frequency', icon: '😄' },
+        { id: 'tool6-3', title: 'Photo Album', icon: '📸' }
+      ]
+    },
+    {
+      id: 7,
+      title: 'Rozwój i Duchowość',
+      icon: Compass,
+      color: 'from-teal-500 to-teal-600',
+      description: 'Wspólne znaczenie',
+      estimatedTime: '2-3 godziny',
+      theory: {
+        title: 'Zmiana Jako Jedyna Stała',
+        sections: [
+          {
+            type: 'intro',
+            content: 'Nie jesteście tymi samymi osobami, którymi byliście 5 lat temu. I to jest piękne.'
+          },
+          {
+            type: 'section',
+            title: 'Tworzenie Wspólnego Znaczenia',
+            content: 'Rytuały, symbole, cele – wszystko co tworzy waszą unikalną kulturę jako pary.'
+          },
+          {
+            type: 'list',
+            title: 'Przykłady Rytuałów Połączenia:',
+            items: [
+              'Piątkowa kolacja przy świecach',
+              'Poranne czytanie razem',
+              'Niedzielny spacer',
+              'Wspólna medytacja',
+              'Miesięczne "State of Union"',
+              'Rocznicowe podsumowania'
+            ]
+          }
+        ]
+      },
+      exercises: [
+        { id: 'ex7-1', title: 'Podróż Rozwoju', time: '40 min', type: 'timeline' },
+        { id: 'ex7-2', title: 'Wspólne Znaczenie', time: '45 min', type: 'questionnaire' },
+        { id: 'ex7-3', title: 'Design Your Rituals', time: '30 min', type: 'creation' },
+        { id: 'ex7-4', title: 'Spiritual Check-In', time: '30 min', type: 'quarterly' }
+      ],
+      tools: [
+        { id: 'tool7-1', title: 'Growth Tracker', icon: '🌱' },
+        { id: 'tool7-2', title: 'Ritual Reminder', icon: '⏰' },
+        { id: 'tool7-3', title: 'Values Evolution', icon: '🔄' }
+      ]
+    },
+    {
+      id: 8,
+      title: 'Marzenia',
+      icon: Star,
+      color: 'from-indigo-500 to-indigo-600',
+      description: 'Wasze życiowe cele',
+      estimatedTime: '2-3 godziny',
+      theory: {
+        title: 'Dlaczego Marzenia = Życie Relacji',
+        sections: [
+          {
+            type: 'intro',
+            content: 'Konflikty w impasie to często pogrzebane marzenia. Gdy zrozumiecie sen partnera, konflikt staje się dialogiem.'
+          },
+          {
+            type: 'section',
+            title: 'Katalog Głębokich Snów',
+            content: 'Marzenia o bezpieczeństwie, przygodzie, spokoju, osiągnięciach, tworzeniu, pomaganiu innym.'
+          },
+          {
+            type: 'list',
+            title: 'Jak Wspierać Sen Partnera:',
+            items: [
+              'Pytaj o szczegóły marzenia',
+              'Szukaj symbolicznego znaczenia',
+              'Znajdź małe kroki do realizacji',
+              'Celebruj postępy',
+              'Bądź gotów/a na poświęcenia',
+              'Revisytuj marzenia regularnie'
+            ]
+          }
+        ]
+      },
+      exercises: [
+        { id: 'ex8-1', title: 'Diagram Kołowy Marzeń', time: '60 min', type: 'deep-dive' },
+        { id: 'ex8-2', title: 'Support Action Plan', time: '30 min', type: 'planning' },
+        { id: 'ex8-3', title: 'Gridlock to Dream', time: '45 min', type: 'excavation' },
+        { id: 'ex8-4', title: 'Annual Dream Review', time: '2h', type: 'yearly' }
+      ],
+      tools: [
+        { id: 'tool8-1', title: 'Dream Board', icon: '🎯' },
+        { id: 'tool8-2', title: 'Progress Tracker', icon: '📈' },
+        { id: 'tool8-3', title: 'Dream Date', icon: '✨' }
+      ]
+    }
+  ];
+
+  // ========== KOMPONENTY ==========
+
+  // Komponent Onboarding
+  const Onboarding = () => {
+    const [step, setStep] = useState(1);
+    const [formData, setFormData] = useState({
+      partner1: '',
+      partner2: '',
+      relationshipStage: '',
+      challenges: []
+    });
+
+    const stages = [
+      'Randkujemy',
+      'Zaręczeni',
+      'Nowożeńcy (< 2 lata)',
+      'Małżeństwo (2-10 lat)',
+      'Długoterminowe (> 10 lat)'
+    ];
+
+    const challenges = [
+      'Komunikacja',
+      'Konflikty',
+      'Intimność',
+      'Pieniądze',
+      'Czas dla siebie',
+      'Rodzina',
+      'Rutyna'
+    ];
+
+    const handleComplete = () => {
+      setUserData({
+        ...userData,
+        names: { partner1: formData.partner1, partner2: formData.partner2 },
+        relationshipStage: formData.relationshipStage,
+        challenges: formData.challenges
+      });
+      setCurrentView('dashboard');
+    };
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-rose-50 to-pink-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-xl p-8 max-w-2xl w-full">
+          <div className="mb-8">
+            <div className="flex items-center justify-center mb-4">
+              <Heart className="w-12 h-12 text-rose-500" />
+            </div>
+            <h1 className="text-3xl font-bold text-center text-gray-800 mb-2">
+              8 Randek
+            </h1>
+            <p className="text-center text-gray-600">
+              Przewodnik po rozmowach, które wzmocnią waszą relację
+            </p>
+          </div>
+
+          {step === 1 && (
+            <div className="space-y-6">
+              <h2 className="text-xl font-semibold text-gray-800">
+                Poznajmy się! 👋
+              </h2>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Imię Partnera 1
+                </label>
+                <input
+                  type="text"
+                  value={formData.partner1}
+                  onChange={(e) => setFormData({...formData, partner1: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                  placeholder="Wprowadź imię"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Imię Partnera 2
+                </label>
+                <input
+                  type="text"
+                  value={formData.partner2}
+                  onChange={(e) => setFormData({...formData, partner2: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                  placeholder="Wprowadź imię"
+                />
+              </div>
+              <button
+                onClick={() => setStep(2)}
+                disabled={!formData.partner1 || !formData.partner2}
+                className="w-full bg-rose-500 text-white py-3 rounded-lg font-semibold hover:bg-rose-600 transition disabled:bg-gray-300 disabled:cursor-not-allowed"
+              >
+                Dalej
+              </button>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-6">
+              <h2 className="text-xl font-semibold text-gray-800">
+                W jakiej fazie jest wasza relacja?
+              </h2>
+              <div className="space-y-3">
+                {stages.map((stage) => (
+                  <button
+                    key={stage}
+                    onClick={() => {
+                      setFormData({...formData, relationshipStage: stage});
+                      setStep(3);
+                    }}
+                    className="w-full p-4 border-2 border-gray-200 rounded-lg hover:border-rose-500 hover:bg-rose-50 transition text-left"
+                  >
+                    {stage}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="space-y-6">
+              <h2 className="text-xl font-semibold text-gray-800">
+                Jakie są wasze największe wyzwania? (wybierz do 3)
+              </h2>
+              <div className="grid grid-cols-2 gap-3">
+                {challenges.map((challenge) => (
+                  <button
+                    key={challenge}
+                    onClick={() => {
+                      const current = formData.challenges;
+                      if (current.includes(challenge)) {
+                        setFormData({
+                          ...formData,
+                          challenges: current.filter(c => c !== challenge)
+                        });
+                      } else if (current.length < 3) {
+                        setFormData({
+                          ...formData,
+                          challenges: [...current, challenge]
+                        });
+                      }
+                    }}
+                    className={`p-3 rounded-lg border-2 transition ${
+                      formData.challenges.includes(challenge)
+                        ? 'border-rose-500 bg-rose-50'
+                        : 'border-gray-200 hover:border-gray-300'
+                    }`}
+                  >
+                    {challenge}
+                  </button>
+                ))}
+              </div>
+              <button
+                onClick={handleComplete}
+                className="w-full bg-rose-500 text-white py-3 rounded-lg font-semibold hover:bg-rose-600 transition"
+              >
+                Zaczynamy! 🚀
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  // Komponent Dashboard
+  const Dashboard = () => {
+    const completionPercentage = (userData.completedModules.length / 8) * 100;
+
+    return (
+      <div className="min-h-screen bg-gray-50">
+        {/* Header */}
+        <div className="bg-white shadow-sm border-b border-gray-200">
+          <div className="max-w-7xl mx-auto px-4 py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                <Heart className="w-8 h-8 text-rose-500" />
+                <div>
+                  <h1 className="text-xl font-bold text-gray-800">8 Randek</h1>
+                  <p className="text-sm text-gray-600">
+                    {userData.names.partner1} & {userData.names.partner2}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowMenu(!showMenu)}
+                className="md:hidden"
+              >
+                {showMenu ? <X /> : <Menu />}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Progress Bar */}
+        <div className="bg-white border-b border-gray-200">
+          <div className="max-w-7xl mx-auto px-4 py-4">
+            <div className="flex justify-between text-sm mb-2">
+              <span className="font-medium text-gray-700">Postęp: {userData.completedModules.length}/8 modułów</span>
+              <span className="font-bold text-rose-600">{Math.round(completionPercentage)}%</span>
+            </div>
+            <div className="w-full bg-gray-200 rounded-full h-3">
+              <div 
+                className="bg-gradient-to-r from-rose-500 to-pink-500 h-3 rounded-full transition-all duration-500"
+                style={{ width: `${completionPercentage}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 py-6">
+          {/* Statystyki */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div className="bg-white rounded-xl p-4 shadow-sm">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">Moduły</p>
+                  <p className="text-2xl font-bold text-gray-800">
+                    {userData.completedModules.length}/8
+                  </p>
+                </div>
+                <CheckCircle className="w-8 h-8 text-green-500" />
+              </div>
+            </div>
+            <div className="bg-white rounded-xl p-4 shadow-sm">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">Zaufanie</p>
+                  <p className="text-2xl font-bold text-gray-800">
+                    {userData.stats.trustLevel}/10
+                  </p>
+                </div>
+                <TrendingUp className="w-8 h-8 text-blue-500" />
+              </div>
+            </div>
+            <div className="bg-white rounded-xl p-4 shadow-sm">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">Randki</p>
+                  <p className="text-2xl font-bold text-gray-800">
+                    {userData.stats.datesCompleted}
+                  </p>
+                </div>
+                <Calendar className="w-8 h-8 text-rose-500" />
+              </div>
+            </div>
+            <div className="bg-white rounded-xl p-4 shadow-sm">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">Odznaki</p>
+                  <p className="text-2xl font-bold text-gray-800">
+                    {userData.badges.length}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setCurrentView('badges')}
+                  className="hover:scale-110 transition"
+                >
+                  <Award className="w-8 h-8 text-yellow-500" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Check-ins */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+            <div className="bg-gradient-to-r from-rose-500 to-pink-500 rounded-xl p-6 text-white">
+              <div className="flex items-center mb-3">
+                <Sun className="w-6 h-6 mr-2" />
+                <h3 className="text-xl font-semibold">Poranny Check-in</h3>
+              </div>
+              <p className="mb-4">Zacznijcie dzień od połączenia się ze sobą</p>
+              <button
+                onClick={() => setCurrentView('checkin')}
+                className="bg-white text-rose-500 px-6 py-2 rounded-lg font-semibold hover:bg-rose-50 transition"
+              >
+                Rozpocznij →
+              </button>
+            </div>
+
+            <div className="bg-gradient-to-r from-indigo-500 to-purple-500 rounded-xl p-6 text-white">
+              <div className="flex items-center mb-3">
+                <Moon className="w-6 h-6 mr-2" />
+                <h3 className="text-xl font-semibold">Wieczorny Check-in</h3>
+              </div>
+              <p className="mb-4">Zamknijcie dzień refleksją i wdzięcznością</p>
+              <button
+                onClick={() => setCurrentView('checkin')}
+                className="bg-white text-indigo-500 px-6 py-2 rounded-lg font-semibold hover:bg-indigo-50 transition"
+              >
+                Rozpocznij →
+              </button>
+            </div>
+          </div>
+
+          {/* Quick Actions */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <button
+              onClick={() => setCurrentView('date-planner')}
+              className="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition text-left"
+            >
+              <div className="flex items-center mb-3">
+                <Coffee className="w-8 h-8 text-rose-500 mr-3" />
+                <h3 className="text-lg font-semibold text-gray-800">Zaplanuj Randkę</h3>
+              </div>
+              <p className="text-sm text-gray-600">Gotowe scenariusze i pomysły</p>
+            </button>
+
+            <button
+              onClick={() => setCurrentView('crisis')}
+              className="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition text-left"
+            >
+              <div className="flex items-center mb-3">
+                <AlertTriangle className="w-8 h-8 text-orange-500 mr-3" />
+                <h3 className="text-lg font-semibold text-gray-800">Crisis Mode</h3>
+              </div>
+              <p className="text-sm text-gray-600">Pilna pomoc dla relacji w kryzysie</p>
+            </button>
+
+            <button
+              onClick={() => setCurrentView('stats')}
+              className="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition text-left"
+            >
+              <div className="flex items-center mb-3">
+                <TrendingUp className="w-8 h-8 text-blue-500 mr-3" />
+                <h3 className="text-lg font-semibold text-gray-800">Szczegółowe Statystyki</h3>
+              </div>
+              <p className="text-sm text-gray-600">Zobacz wykresy i trendy</p>
+            </button>
+          </div>
+
+          {/* Moduły */}
+          <h2 className="text-2xl font-bold text-gray-800 mb-6">
+            Wasze 8 Rozmów
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {modules.map((module) => {
+              const Icon = module.icon;
+              const isCompleted = userData.completedModules.includes(module.id);
+              return (
+                <button
+                  key={module.id}
+                  onClick={() => {
+                    setCurrentModule(module);
+                    setCurrentView('module');
+                  }}
+                  className="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition text-left relative overflow-hidden"
+                >
+                  <div className={`absolute top-0 left-0 w-full h-1 bg-gradient-to-r ${module.color}`} />
+                  {isCompleted && (
+                    <div className="absolute top-4 right-4">
+                      <CheckCircle className="w-6 h-6 text-green-500" />
+                    </div>
+                  )}
+                  <div className={`inline-block p-3 rounded-lg bg-gradient-to-r ${module.color} mb-3`}>
+                    <Icon className="w-6 h-6 text-white" />
+                  </div>
+                  <h3 className="font-semibold text-gray-800 mb-2">
+                    {module.title}
+                  </h3>
+                  <p className="text-sm text-gray-600 mb-3">
+                    {module.description}
+                  </p>
+                  <div className="flex items-center text-sm text-gray-500">
+                    <span>⏱️ {module.estimatedTime}</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Komponent Check-In (ulepszony)
+  const CheckIn = () => {
+    const [isEvening, setIsEvening] = useState(false);
+    const [answers, setAnswers] = useState({
+      mood: 0,
+      todayPlan: '',
+      gratitude: '',
+      stress: '',
+      eveningMood: 0
+    });
+
+    const moods = ['😔', '😕', '😐', '🙂', '😊'];
+
+    const handleSubmit = () => {
+      setUserData({
+        ...userData,
+        dailyCheckIns: [...userData.dailyCheckIns, {
+          date: new Date().toISOString(),
+          type: isEvening ? 'evening' : 'morning',
+          ...answers
+        }]
+      });
+      setCurrentView('dashboard');
+    };
+
+    if (isEvening) {
+      return (
+        <div className="min-h-screen bg-gray-50 p-4">
+          <div className="max-w-2xl mx-auto">
+            <button
+              onClick={() => setCurrentView('dashboard')}
+              className="mb-4 text-gray-600 hover:text-gray-800 flex items-center"
+            >
+              ← Wróć
+            </button>
+            
+            <div className="bg-white rounded-xl shadow-lg p-8">
+              <div className="flex items-center mb-6">
+                <Moon className="w-8 h-8 text-indigo-500 mr-3" />
+                <h2 className="text-2xl font-bold text-gray-800">
+                  Wieczorny Check-in
+                </h2>
+              </div>
+              
+              <div className="space-y-6">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-3">
+                    Jak się czujesz teraz?
+                  </label>
+                  <div className="flex justify-between">
+                    {moods.map((mood, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setAnswers({...answers, eveningMood: index + 1})}
+                        className={`text-4xl p-3 rounded-lg transition ${
+                          answers.eveningMood === index + 1
+                            ? 'bg-indigo-100 scale-110'
+                            : 'hover:bg-gray-100'
+                        }`}
+                      >
+                        {mood}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Co Cię dziś stresowało?
+                  </label>
+                  <textarea
+                    value={answers.stress}
+                    onChange={(e) => setAnswers({...answers, stress: e.target.value})}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                    rows="3"
+                    placeholder="Możesz to zapisać, żeby wyrzucić z głowy..."
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Za co jesteś wdzięczny/a po dzisiejszym dniu?
+                  </label>
+                  <textarea
+                    value={answers.gratitude}
+                    onChange={(e) => setAnswers({...answers, gratitude: e.target.value})}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                    rows="3"
+                    placeholder="Nawet mała rzecz się liczy..."
+                  />
+                </div>
+
+                <button
+                  onClick={handleSubmit}
+                  disabled={!answers.eveningMood}
+                  className="w-full bg-indigo-500 text-white py-3 rounded-lg font-semibold hover:bg-indigo-600 transition disabled:bg-gray-300"
+                >
+                  Zapisz Check-in ✓
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="min-h-screen bg-gray-50 p-4">
+        <div className="max-w-2xl mx-auto">
+          <button
+            onClick={() => setCurrentView('dashboard')}
+            className="mb-4 text-gray-600 hover:text-gray-800 flex items-center"
+          >
+            ← Wróć
+          </button>
+          
+          <div className="bg-white rounded-xl shadow-lg p-8">
+            <div className="flex items-center mb-6">
+              <Sun className="w-8 h-8 text-rose-500 mr-3" />
+              <h2 className="text-2xl font-bold text-gray-800">
+                Poranny Check-in
+              </h2>
+            </div>
+            
+            <div className="space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-3">
+                  Jak się dziś czujesz?
+                </label>
+                <div className="flex justify-between">
+                  {moods.map((mood, index) => (
+                    <button
+                      key={index}
+                      onClick={() => setAnswers({...answers, mood: index + 1})}
+                      className={`text-4xl p-3 rounded-lg transition ${
+                        answers.mood === index + 1
+                          ? 'bg-rose-100 scale-110'
+                          : 'hover:bg-gray-100'
+                      }`}
+                    >
+                      {mood}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Co ciekawego dziś w Twoim dniu?
+                </label>
+                <textarea
+                  value={answers.todayPlan}
+                  onChange={(e) => setAnswers({...answers, todayPlan: e.target.value})}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-500"
+                  rows="3"
+                  placeholder="Opowiedz swojemu partnerowi..."
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Za co jesteś dzisiaj wdzięczny/a?
+                </label>
+                <textarea
+                  value={answers.gratitude}
+                  onChange={(e) => setAnswers({...answers, gratitude: e.target.value})}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-500"
+                  rows="3"
+                  placeholder="Może to być coś małego..."
+                />
+              </div>
+
+              <div className="flex space-x-3">
+                <button
+                  onClick={handleSubmit}
+                  disabled={!answers.mood}
+                  className="flex-1 bg-rose-500 text-white py-3 rounded-lg font-semibold hover:bg-rose-600 transition disabled:bg-gray-300"
+                >
+                  Zapisz Check-in ✓
+                </button>
+                <button
+                  onClick={() => setIsEvening(true)}
+                  className="px-6 bg-indigo-100 text-indigo-700 py-3 rounded-lg font-semibold hover:bg-indigo-200 transition"
+                >
+                  Wieczór 🌙
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Komponent Module View
+  const ModuleView = () => {
+    const [section, setSection] = useState('theory');
+    
+    if (!currentModule) return null;
+
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <div className="bg-white shadow-sm border-b border-gray-200">
+          <div className="max-w-7xl mx-auto px-4 py-4">
+            <button
+              onClick={() => setCurrentView('dashboard')}
+              className="mb-2 text-gray-600 hover:text-gray-800 flex items-center"
+            >
+              ← Wróć do Dashboard
+            </button>
+            <div className="flex items-center space-x-3">
+              <div className={`p-3 rounded-xl bg-gradient-to-r ${currentModule.color}`}>
+                <currentModule.icon className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-800">
+                  {currentModule.title}
+                </h1>
+                <p className="text-gray-600">{currentModule.description}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Navigation Tabs */}
+        <div className="bg-white border-b border-gray-200">
+          <div className="max-w-7xl mx-auto px-4">
+            <div className="flex space-x-8">
+              {['theory', 'exercises', 'tools'].map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setSection(tab)}
+                  className={`py-4 border-b-2 font-medium transition ${
+                    section === tab
+                      ? 'border-rose-500 text-rose-600'
+                      : 'border-transparent text-gray-600 hover:text-gray-800'
+                  }`}
+                >
+                  {tab === 'theory' && '📚 Teoria'}
+                  {tab === 'exercises' && '🛠️ Ćwiczenia'}
+                  {tab === 'tools' && '🎮 Narzędzia'}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="max-w-4xl mx-auto px-4 py-8">
+          {section === 'theory' && (
+            <div className="bg-white rounded-xl shadow-sm p-8">
+              <h2 className="text-3xl font-bold text-gray-800 mb-6">
+                {currentModule.theory.title}
+              </h2>
+              <div className="space-y-6">
+                {currentModule.theory.sections.map((item, index) => (
+                  <div key={index}>
+                    {item.type === 'intro' && (
+                      <p className="text-lg text-gray-700 leading-relaxed">{item.content}</p>
+                    )}
+                    {item.type === 'quote' && (
+                      <div className="bg-rose-50 border-l-4 border-rose-500 p-4 my-4">
+                        <p className="text-gray-800 italic">"{item.content}"</p>
+                        <p className="text-sm text-gray-600 mt-2">- {item.author}</p>
+                      </div>
+                    )}
+                    {item.type === 'section' && (
+                      <div>
+                        <h3 className="text-xl font-semibold text-gray-800 mb-3">
+                          {item.title}
+                        </h3>
+                        <p className="text-gray-700 leading-relaxed">{item.content}</p>
+                      </div>
+                    )}
+                    {item.type === 'list' && (
+                      <div>
+                        <h3 className="text-xl font-semibold text-gray-800 mb-3">
+                          {item.title}
+                        </h3>
+                        <ul className="space-y-2">
+                          {item.items.map((listItem, i) => (
+                            <li key={i} className="flex items-start">
+                              <span className="text-rose-500 mr-2">•</span>
+                              <span className="text-gray-700">{listItem}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <button
+                onClick={() => {
+                  if (!userData.completedModules.includes(currentModule.id)) {
+                    setUserData({
+                      ...userData,
+                      completedModules: [...userData.completedModules, currentModule.id],
+                      badges: [...userData.badges, ...(userData.completedModules.length === 0 ? ['first-module'] : [])]
+                    });
+                  }
+                  setSection('exercises');
+                }}
+                className="w-full mt-8 bg-rose-500 text-white py-3 rounded-lg font-semibold hover:bg-rose-600 transition"
+              >
+                Przejdź do ćwiczeń →
+              </button>
+            </div>
+          )}
+
+          {section === 'exercises' && (
+            <div className="space-y-4">
+              {currentModule.exercises.map((exercise) => (
+                <div
+                  key={exercise.id}
+                  className="bg-white rounded-xl shadow-sm p-6 hover:shadow-md transition"
+                >
+                  <div className="flex justify-between items-start mb-3">
+                    <h3 className="text-xl font-semibold text-gray-800">
+                      {exercise.title}
+                    </h3>
+                    <span className="text-sm text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
+                      ⏱️ {exercise.time}
+                    </span>
+                  </div>
+                  <p className="text-gray-600 mb-4">Typ: {exercise.type}</p>
+                  <button
+                    onClick={() => {
+                      setCurrentExercise(exercise);
+                      setCurrentView('exercise');
+                    }}
+                    className="bg-rose-500 text-white px-6 py-2 rounded-lg font-semibold hover:bg-rose-600 transition"
+                  >
+                    Rozpocznij ćwiczenie →
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {section === 'tools' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {currentModule.tools.map((tool) => (
+                <div
+                  key={tool.id}
+                  onClick={() => {
+                    setCurrentToolId(tool.id);
+                    setCurrentView('tools');
+                  }}
+                  className="bg-white rounded-xl shadow-sm p-6 hover:shadow-md transition cursor-pointer"
+                >
+                  <div className="text-4xl mb-3">{tool.icon}</div>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">
+                    {tool.title}
+                  </h3>
+                  <button className="text-rose-500 font-semibold hover:text-rose-600">
+                    Uruchom narzędzie →
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  // Generic Exercise View
+  const ExerciseView = () => {
+    if (!currentExercise) return null;
+
+    return (
+      <div className="min-h-screen bg-gray-50 p-4">
+        <div className="max-w-3xl mx-auto">
+          <button
+            onClick={() => setCurrentView('module')}
+            className="mb-4 text-gray-600 hover:text-gray-800 flex items-center"
+          >
+            ← Wróć do modułu
+          </button>
+
+          <div className="bg-white rounded-xl shadow-lg p-8">
+            <h2 className="text-2xl font-bold text-gray-800 mb-2">
+              {currentExercise.title}
+            </h2>
+            <p className="text-gray-600 mb-6">
+              Czas: {currentExercise.time} | Typ: {currentExercise.type}
+            </p>
+
+            <div className="bg-blue-50 border-l-4 border-blue-500 p-6 mb-6">
+              <h3 className="font-semibold text-gray-800 mb-3">Instrukcje:</h3>
+              <p className="text-gray-700">
+                To ćwiczenie pomoże wam pogłębić zrozumienie i więź. Poświęćcie tyle czasu, ile potrzeba.
+              </p>
+            </div>
+
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+              <p className="text-gray-800">
+                💡 Wskazówka: Najlepiej wykonać to ćwiczenie w spokojnym miejscu, bez rozpraszaczy. Bądźcie otwarci i szczerzy.
+              </p>
+            </div>
+
+            <button
+              onClick={() => {
+                setUserData({
+                  ...userData,
+                  exercises: {
+                    ...userData.exercises,
+                    [currentExercise.id]: { completed: true, date: new Date().toISOString() }
+                  }
+                });
+                setCurrentView('module');
+              }}
+              className="w-full bg-rose-500 text-white py-3 rounded-lg font-semibold hover:bg-rose-600 transition"
+            >
+              Oznacz jako ukończone ✓
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Date Planner
+  const DatePlanner = () => {
+    const dateIdeas = [
+      { title: 'Romantyczna kolacja', time: '2-3h', cost: '$$', description: 'Świece, wino, wspólne gotowanie' },
+      { title: 'Przygoda na świeżym powietrzu', time: '3-4h', cost: '$', description: 'Wycieczka, piknik, odkrywanie' },
+      { title: 'Kulturalny wieczór', time: '3-4h', cost: '$$$', description: 'Teatr, kino, muzeum, kolacja' },
+      { title: 'Domowa randka', time: '2h', cost: '$', description: 'Film, gry, rozmowa, bliskość' },
+      { title: 'Aktywna randka', time: '2-3h', cost: '$$', description: 'Taniec, wspinaczka, yoga razem' },
+      { title: 'Niespodzianka', time: '?', cost: '?', description: 'Zaskocz partnera czymś specjalnym' }
+    ];
+
+    return (
+      <div className="min-h-screen bg-gray-50 p-4">
+        <div className="max-w-4xl mx-auto">
+          <button
+            onClick={() => setCurrentView('dashboard')}
+            className="mb-4 text-gray-600 hover:text-gray-800 flex items-center"
+          >
+            ← Wróć
+          </button>
+
+          <div className="bg-white rounded-xl shadow-lg p-8 mb-6">
+            <div className="flex items-center mb-6">
+              <Coffee className="w-8 h-8 text-rose-500 mr-3" />
+              <h2 className="text-2xl font-bold text-gray-800">
+                Planer Randek
+              </h2>
+            </div>
+
+            <div className="bg-rose-50 border-l-4 border-rose-500 p-4 mb-6">
+              <p className="text-gray-800">
+                🎯 Cel: Minimum 1 randka tygodniowo = szczęśliwy związek!
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {dateIdeas.map((date, index) => (
+                <div
+                  key={index}
+                  className="border-2 border-gray-200 rounded-xl p-6 hover:border-rose-500 transition cursor-pointer"
+                >
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">
+                    {date.title}
+                  </h3>
+                  <div className="flex space-x-4 text-sm text-gray-600 mb-3">
+                    <span>⏱️ {date.time}</span>
+                    <span>💰 {date.cost}</span>
+                  </div>
+                  <p className="text-gray-700 mb-4">{date.description}</p>
+                  <button
+                    onClick={() => {
+                      setUserData({
+                        ...userData,
+                        stats: {
+                          ...userData.stats,
+                          datesCompleted: userData.stats.datesCompleted + 1
+                        }
+                      });
+                      alert(`Świetnie! Zaplanowaliście: ${date.title}`);
+                    }}
+                    className="bg-rose-500 text-white px-4 py-2 rounded-lg hover:bg-rose-600 transition"
+                  >
+                    Planujemy to! →
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Crisis Mode
+  const CrisisMode = () => {
+    return (
+      <div className="min-h-screen bg-gray-50 p-4">
+        <div className="max-w-3xl mx-auto">
+          <button
+            onClick={() => setCurrentView('dashboard')}
+            className="mb-4 text-gray-600 hover:text-gray-800 flex items-center"
+          >
+            ← Wróć
+          </button>
+
+          <div className="bg-white rounded-xl shadow-lg p-8">
+            <div className="flex items-center mb-6">
+              <AlertTriangle className="w-8 h-8 text-orange-500 mr-3" />
+              <h2 className="text-2xl font-bold text-gray-800">
+                Crisis Mode - Pilna Pomoc
+              </h2>
+            </div>
+
+            <div className="bg-red-50 border-l-4 border-red-500 p-6 mb-6">
+              <p className="text-gray-800 font-semibold mb-2">
+                Jeśli twój związek jest w kryzysie, nie jesteś sam/a.
+              </p>
+              <p className="text-gray-700">
+                Większość związków przechodzi przez trudne momenty. Kluczem jest działanie.
+              </p>
+            </div>
+
+            <div className="space-y-6">
+              <div className="border-2 border-gray-200 rounded-lg p-6">
+                <h3 className="text-lg font-semibold text-gray-800 mb-3">
+                  🚨 First Aid - Natychmiastowe działania:
+                </h3>
+                <ul className="space-y-2">
+                  <li className="flex items-start">
+                    <span className="text-rose-500 mr-2">1.</span>
+                    <span className="text-gray-700">Weźcie 24-godzinną przerwę od trudnych rozmów</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="text-rose-500 mr-2">2.</span>
+                    <span className="text-gray-700">Każdy pisze list: "Co czuję teraz?"</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="text-rose-500 mr-2">3.</span>
+                    <span className="text-gray-700">Spotkajcie się w neutralnym miejscu (kawiarnia)</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="text-rose-500 mr-2">4.</span>
+                    <span className="text-gray-700">Czytajcie listy, słuchajcie bez przerywania</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="border-2 border-gray-200 rounded-lg p-6">
+                <h3 className="text-lg font-semibold text-gray-800 mb-3">
+                  📞 Kiedy szukać profesjonalnej pomocy:
+                </h3>
+                <ul className="space-y-2">
+                  <li className="flex items-start">
+                    <span className="text-rose-500 mr-2">•</span>
+                    <span className="text-gray-700">Powtarzające się konflikty bez rozwiązania</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="text-rose-500 mr-2">•</span>
+                    <span className="text-gray-700">Pogarda lub przemoc (fizyczna/emocjonalna)</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="text-rose-500 mr-2">•</span>
+                    <span className="text-gray-700">Zdrada (emocjonalna lub fizyczna)</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="text-rose-500 mr-2">•</span>
+                    <span className="text-gray-700">Brak komunikacji przez tygodnie</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="bg-green-50 border-l-4 border-green-500 p-6">
+                <h3 className="font-semibold text-gray-800 mb-2">
+                  💚 Pamiętaj:
+                </h3>
+                <p className="text-gray-700">
+                  Nawet najgorsze kryzysy można przezwyciężyć, jeśli oboje chcecie. Terapia par ma 70% skuteczności. Jest nadzieja.
+                </p>
+              </div>
+
+              <button
+                onClick={() => setCurrentView('module')}
+                className="w-full bg-orange-500 text-white py-3 rounded-lg font-semibold hover:bg-orange-600 transition"
+              >
+                Zobacz Moduł 2: Rozwiązywanie Konfliktów
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Badges View
+  const BadgesView = () => {
+    const allBadges = [
+      { id: 'first-module', title: 'Pierwszy Krok', icon: '🎯', unlocked: userData.completedModules.length >= 1 },
+      { id: 'halfway', title: 'W Połowie', icon: '⭐', unlocked: userData.completedModules.length >= 4 },
+      { id: 'all-modules', title: 'Mistrz Relacji', icon: '👑', unlocked: userData.completedModules.length >= 8 },
+      { id: 'week-checkins', title: 'Tydzień Check-inów', icon: '📅', unlocked: userData.dailyCheckIns.length >= 7 },
+      { id: 'date-night', title: '10 Randek', icon: '💑', unlocked: userData.stats.datesCompleted >= 10 },
+      { id: 'trust-master', title: 'Mistrz Zaufania', icon: '💎', unlocked: userData.stats.trustLevel >= 8 }
+    ];
+
+    return (
+      <div className="min-h-screen bg-gray-50 p-4">
+        <div className="max-w-4xl mx-auto">
+          <button
+            onClick={() => setCurrentView('dashboard')}
+            className="mb-4 text-gray-600 hover:text-gray-800 flex items-center"
+          >
+            ← Wróć
+          </button>
+
+          <div className="bg-white rounded-xl shadow-lg p-8">
+            <div className="text-center mb-8">
+              <Award className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
+              <h2 className="text-3xl font-bold text-gray-800 mb-2">
+                Twoje Osiągnięcia
+              </h2>
+              <p className="text-gray-600">
+                Odblokowano {userData.badges.length} z {allBadges.length} odznak
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {allBadges.map((badge) => (
+                <div
+                  key={badge.id}
+                  className={`p-6 rounded-xl border-2 transition ${
+                    badge.unlocked
+                      ? 'bg-gradient-to-br from-yellow-50 to-orange-50 border-yellow-300'
+                      : 'bg-gray-50 border-gray-200 opacity-50'
+                  }`}
+                >
+                  <div className="flex items-center space-x-4">
+                    <div className="text-5xl">{badge.icon}</div>
+                    <div className="flex-1">
+                      <h3 className="text-lg font-semibold text-gray-800">
+                        {badge.title}
+                      </h3>
+                      {badge.unlocked && (
+                        <div className="mt-2 inline-block bg-green-100 text-green-700 text-xs px-3 py-1 rounded-full font-semibold">
+                          ✓ Odblokowane
+                        </div>
+                      )}
+                      {!badge.unlocked && (
+                        <div className="mt-2 inline-block bg-gray-200 text-gray-600 text-xs px-3 py-1 rounded-full">
+                          🔒 Zablokowane
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Main Render
+  return (
+    <div className="font-sans">
+      {currentView === 'onboarding' && <Onboarding />}
+      {currentView === 'dashboard' && <Dashboard />}
+      {currentView === 'checkin' && <CheckIn />}
+      {currentView === 'module' && <ModuleView />}
+      {currentView === 'exercise' && <ExerciseView />}
+      {currentView === 'date-planner' && <DatePlanner />}
+      {currentView === 'crisis' && <CrisisMode />}
+      {currentView === 'badges' && <BadgesView />}
+    </div>
+  );
+};
+
+export default EightDatesApp;
